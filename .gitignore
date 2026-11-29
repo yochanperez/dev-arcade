@@ -7,16 +7,37 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Dependencias y builds de Vite / PWA
 node_modules
 dist
 dist-ssr
+dev-dist
 *.local
+*.tsbuildinfo
 
-# Editor directories and files
+# Variables de entorno
+.env
+.env.*
+!.env.example
+
+# Vercel
+.vercel
+
+# Android / PWABuilder / Firmas (¡Crítico para seguridad!)
+*.keystore
+*.jks
+signing-key-info.txt
+*.apk
+*.aab
+*pwabuilder*.zip
+
+# Editores y Sistema Operativo
 .vscode/*
 !.vscode/extensions.json
 .idea
 .DS_Store
+Thumbs.db
+*~
 *.suo
 *.ntvs*
 *.njsproj

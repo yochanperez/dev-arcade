@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.dev_arcade_eight.twa",
+        "sha256_cert_fingerprints": ["5B:3F:6E:A4:F5:7F:E8:9E:AD:66:AF:5A:BC:91:AA:62:73:62:A7:A0:EC:14:14:51:7E:8B:CD:91:8A:B2:F3:F5"]
+      }
+    }]
