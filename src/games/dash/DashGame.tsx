@@ -5,11 +5,7 @@ import { LEVEL_LENGTH_UNITS, LEVEL_OBSTACLES, UNIT } from './utils/dashLevel';
 import './DashGame.css';
 
 const BEST_PROGRESS_KEY = 'arcade_dash_best_v1';
-const CANVAS_W = 720;
-const CANVAS_H = 340;
-const GROUND_Y = 275;
 const PLAYER_SIZE = 38;
-const PLAYER_SCREEN_X = 135;
 
 interface Particle {
   x: number;
@@ -18,6 +14,13 @@ interface Particle {
   vy: number;
   life: number;
   color: string;
+}
+
+function getViewportMetrics() {
+  const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
+  return isMobile
+    ? { width: 460, height: 430, groundY: 345, playerScreenX: 85 }
+    : { width: 720, height: 340, groundY: 275, playerScreenX: 135 };
 }
 
 function loadBest(): number {
@@ -30,15 +33,19 @@ function loadBest(): number {
 
 export default function DashGame() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [metrics, setMetrics] = useState(getViewportMetrics);
   const [status, setStatus] = useState<'idle' | 'playing' | 'crashed' | 'won'>('idle');
   const [progress, setProgress] = useState(0);
   const [bestProgress, setBestProgress] = useState<number>(() => loadBest());
   const [attempt, setAttempt] = useState(1);
   const [muted, setMuted] = useState(() => dashAudio.isMuted);
 
+  const metricsRef = useRef(metrics);
+  metricsRef.current = metrics;
+
   const gameRef = useRef({
     worldX: 0,
-    playerY: GROUND_Y - PLAYER_SIZE,
+    playerY: metrics.groundY - PLAYER_SIZE,
     vy: 0,
     rotation: 0,
     grounded: true,
@@ -47,7 +54,20 @@ export default function DashGame() {
     status: 'idle' as 'idle' | 'playing' | 'crashed' | 'won',
   });
 
-  useEffect(() => () => dashAudio.stopBeat(), []);
+  useEffect(() => {
+    const onResize = () => {
+      const next = getViewportMetrics();
+      setMetrics(next);
+      if (gameRef.current.status === 'idle') {
+        gameRef.current.playerY = next.groundY - PLAYER_SIZE;
+      }
+    };
+    window.addEventListener('resize', onResize);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      dashAudio.stopBeat();
+    };
+  }, []);
 
   const spawnExplosion = (x: number, y: number) => {
     const colors = ['#38bdf8', '#22d3ee', '#f472b6', '#fde047'];
@@ -67,8 +87,9 @@ export default function DashGame() {
 
   const startAttempt = useCallback(() => {
     const g = gameRef.current;
+    const m = metricsRef.current;
     g.worldX = 0;
-    g.playerY = GROUND_Y - PLAYER_SIZE;
+    g.playerY = m.groundY - PLAYER_SIZE;
     g.vy = 0;
     g.rotation = 0;
     g.grounded = true;
@@ -113,29 +134,30 @@ export default function DashGame() {
 
   useEffect(() => {
     let animId: number;
-    const speedPxPerFrame = 6.3;
+    const speedPxPerFrame = 6.2;
     const gravity = 0.88;
     const jumpForce = -13.6;
 
     const loop = () => {
       const ctx = canvasRef.current?.getContext('2d');
       const g = gameRef.current;
+      const m = metricsRef.current;
 
       if (ctx) {
         const hue = 235 + (g.worldX / (LEVEL_LENGTH_UNITS * UNIT)) * 55;
-        const bgGrad = ctx.createLinearGradient(0, 0, 0, CANVAS_H);
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, m.height);
         bgGrad.addColorStop(0, `hsl(${hue}, 65%, 12%)`);
         bgGrad.addColorStop(1, '#090d16');
         ctx.fillStyle = bgGrad;
-        ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+        ctx.fillRect(0, 0, m.width, m.height);
 
         ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
         ctx.lineWidth = 1;
         const parallaxOffset = (g.worldX * 0.35) % 60;
-        for (let gx = -parallaxOffset; gx < CANVAS_W; gx += 60) {
+        for (let gx = -parallaxOffset; gx < m.width; gx += 60) {
           ctx.beginPath();
           ctx.moveTo(gx, 0);
-          ctx.lineTo(gx, GROUND_Y);
+          ctx.lineTo(gx, m.groundY);
           ctx.stroke();
         }
 
@@ -152,15 +174,15 @@ export default function DashGame() {
           g.playerY += g.vy;
 
           let landedOnPlatform = false;
-          if (g.playerY + PLAYER_SIZE >= GROUND_Y) {
-            g.playerY = GROUND_Y - PLAYER_SIZE;
+          if (g.playerY + PLAYER_SIZE >= m.groundY) {
+            g.playerY = m.groundY - PLAYER_SIZE;
             g.vy = 0;
             g.grounded = true;
             landedOnPlatform = true;
           }
 
-          const playerLeft = g.worldX + PLAYER_SCREEN_X + 5;
-          const playerRight = g.worldX + PLAYER_SCREEN_X + PLAYER_SIZE - 5;
+          const playerLeft = g.worldX + m.playerScreenX + 5;
+          const playerRight = g.worldX + m.playerScreenX + PLAYER_SIZE - 5;
           const playerTop = g.playerY + 4;
           const playerBottom = g.playerY + PLAYER_SIZE;
 
@@ -168,7 +190,7 @@ export default function DashGame() {
             const ox = obs.x * UNIT;
             const ow = obs.w * UNIT;
             const oh = obs.h * UNIT;
-            const oy = GROUND_Y - obs.y * UNIT - oh;
+            const oy = m.groundY - obs.y * UNIT - oh;
 
             if (playerRight <= ox || playerLeft >= ox + ow) continue;
             if (playerBottom <= oy || playerTop >= oy + oh) continue;
@@ -190,11 +212,11 @@ export default function DashGame() {
             g.status = 'crashed';
             setStatus('crashed');
             dashAudio.playCrash();
-            spawnExplosion(PLAYER_SCREEN_X + PLAYER_SIZE / 2, g.playerY + PLAYER_SIZE / 2);
+            spawnExplosion(m.playerScreenX + PLAYER_SIZE / 2, g.playerY + PLAYER_SIZE / 2);
             break;
           }
 
-          if (!landedOnPlatform && g.playerY + PLAYER_SIZE < GROUND_Y) {
+          if (!landedOnPlatform && g.playerY + PLAYER_SIZE < m.groundY) {
             g.grounded = false;
           }
 
@@ -218,20 +240,20 @@ export default function DashGame() {
         }
 
         ctx.fillStyle = '#0f172a';
-        ctx.fillRect(0, GROUND_Y, CANVAS_W, CANVAS_H - GROUND_Y);
+        ctx.fillRect(0, m.groundY, m.width, m.height - m.groundY);
         ctx.strokeStyle = '#38bdf8';
         ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.moveTo(0, GROUND_Y);
-        ctx.lineTo(CANVAS_W, GROUND_Y);
+        ctx.moveTo(0, m.groundY);
+        ctx.lineTo(m.width, m.groundY);
         ctx.stroke();
 
         for (const obs of LEVEL_OBSTACLES) {
           const screenX = obs.x * UNIT - g.worldX;
           const ow = obs.w * UNIT;
           const oh = obs.h * UNIT;
-          const screenY = GROUND_Y - obs.y * UNIT - oh;
-          if (screenX + ow < -40 || screenX > CANVAS_W + 40) continue;
+          const screenY = m.groundY - obs.y * UNIT - oh;
+          if (screenX + ow < -40 || screenX > m.width + 40) continue;
 
           if (obs.kind === 'spike') {
             ctx.fillStyle = '#f43f5e';
@@ -260,7 +282,7 @@ export default function DashGame() {
 
         if (g.status !== 'crashed') {
           ctx.save();
-          ctx.translate(PLAYER_SCREEN_X + PLAYER_SIZE / 2, g.playerY + PLAYER_SIZE / 2);
+          ctx.translate(m.playerScreenX + PLAYER_SIZE / 2, g.playerY + PLAYER_SIZE / 2);
           ctx.rotate((g.rotation * Math.PI) / 180);
           ctx.fillStyle = '#06b6d4';
           ctx.strokeStyle = '#e0f2fe';
@@ -324,10 +346,10 @@ export default function DashGame() {
         onTouchStart={(e) => { e.preventDefault(); triggerJumpInput(true); }}
         onTouchEnd={() => triggerJumpInput(false)}
       >
-        <canvas ref={canvasRef} width={CANVAS_W} height={CANVAS_H} className="dash-canvas" />
+        <canvas ref={canvasRef} width={metrics.width} height={metrics.height} className="dash-canvas" />
         {status !== 'playing' && (
           <div className="dash-overlay">
-            <h2 style={{ fontSize: '1.6rem', color: status === 'crashed' ? '#fb7185' : '#38bdf8' }}>
+            <h2 style={{ fontSize: '1.5rem', color: status === 'crashed' ? '#fb7185' : '#38bdf8' }}>
               {status === 'idle' && '¿Listo para saltar al ritmo?'}
               {status === 'crashed' && `¡Chocaste al ${progress}%!`}
               {status === 'won' && '¡Nivel Completado 100%!'}
@@ -347,9 +369,16 @@ export default function DashGame() {
         )}
       </div>
 
-      <p className="dash-hint">
-        Toca la pantalla, haz clic o presiona <strong>Espacio / ↑</strong> (mantén presionado para saltar seguido)
-      </p>
+      <div
+        className="dash-touch-pad"
+        onMouseDown={() => triggerJumpInput(true)}
+        onMouseUp={() => triggerJumpInput(false)}
+        onTouchStart={(e) => { e.preventDefault(); triggerJumpInput(true); }}
+        onTouchEnd={() => triggerJumpInput(false)}
+      >
+        <span>▲ SALTAR</span>
+        <span className="dash-touch-sub">Toca o mantén presionado aquí (Espacio / ↑ en PC)</span>
+      </div>
     </div>
   );
 }
