@@ -84,6 +84,14 @@ function GameArtwork({ id }: { id: string }) {
           ))}
         </div>
       );
+    case 'dash':
+      return (
+        <svg className="wii-art-float" width="160" height="80" viewBox="0 0 160 80">
+          <line x1="15" y1="64" x2="145" y2="64" stroke="#38bdf8" strokeWidth="3" />
+          <rect x="34" y="32" width="28" height="28" rx="4" transform="rotate(-14 48 46)" fill="#06b6d4" stroke="#e0f2fe" strokeWidth="2" />
+          <polygon points="106,36 122,63 90,63" fill="#f43f5e" stroke="#fecdd3" strokeWidth="1.5" />
+        </svg>
+      );
     default:
       return <img src="/dragon-logo.svg" alt="EYPI" className="wii-empty-watermark" />;
   }
