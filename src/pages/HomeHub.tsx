@@ -84,7 +84,7 @@ function GameArtwork({ id }: { id: string }) {
         </div>
       );
     default:
-      return <span style={{ color: '#475569', fontWeight: 700, letterSpacing: '0.1em' }}>GAME ARCADE</span>;
+      return <img src="/dragon-logo.svg" alt="EYPI" className="wii-empty-watermark" />;
   }
 }
 
@@ -132,7 +132,8 @@ export default function HomeHub() {
     <div className="wii-screen">
       <header className="wii-topbar">
         <div className="wii-brand">
-          <span className="wii-badge">GAME ARCADE</span>
+          <img src="/dragon-logo.svg" alt="Logo Dragón EYPI" className="dragon-brand-logo" />
+          <span className="wii-badge">DEV ARCADE</span>
           <strong style={{ fontSize: '1.1rem' }}>Menú de Canales</strong>
         </div>
         <span className="wii-hint">Usa el mouse o las flechas ◄ ▲ ▼ ► y Enter</span>
