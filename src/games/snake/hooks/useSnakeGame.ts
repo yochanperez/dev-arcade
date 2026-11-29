@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { snakeAudio } from '../utils/snakeAudio';
 import {
   getNextHead,
   hasCollision,
@@ -27,15 +28,46 @@ export function useSnakeGame() {
   const [isRunning, setIsRunning] = useState(true);
   const [isPaused, setIsPaused] = useState(false);
   const [gameOver, setGameOver] = useState(false);
+  const [muted, setMuted] = useState(() => snakeAudio.isMuted);
 
   const directionRef = useRef<Direction>('RIGHT');
   const pendingDirectionRef = useRef<Direction>('RIGHT');
 
-  const changeDirection = useCallback((nextDir: Direction) => {
-    if (!isOppositeDirection(directionRef.current, nextDir)) {
-      pendingDirectionRef.current = nextDir;
-    }
+  // Detiene la música al salir de Neon Snake
+  useEffect(() => {
+    return () => {
+      snakeAudio.stopMusic();
+    };
   }, []);
+
+  // Sincroniza música con pausa/juego activo
+  useEffect(() => {
+    if (isPaused || gameOver) {
+      snakeAudio.stopMusic();
+    } else if (isRunning && !snakeAudio.isMuted) {
+      snakeAudio.startMusic();
+    }
+  }, [isPaused, gameOver, isRunning]);
+
+  const toggleMute = useCallback(() => {
+    const nextMuted = snakeAudio.toggleMute();
+    setMuted(nextMuted);
+    if (!nextMuted && !isPaused && !gameOver) {
+      snakeAudio.startMusic();
+    }
+  }, [isPaused, gameOver]);
+
+  const changeDirection = useCallback(
+    (nextDir: Direction) => {
+      if (!isPaused && !gameOver && !snakeAudio.isMuted) {
+        snakeAudio.startMusic();
+      }
+      if (!isOppositeDirection(directionRef.current, nextDir)) {
+        pendingDirectionRef.current = nextDir;
+      }
+    },
+    [isPaused, gameOver]
+  );
 
   const resetGame = useCallback(() => {
     setSnake(INITIAL_SNAKE);
@@ -46,12 +78,14 @@ export function useSnakeGame() {
     setIsRunning(true);
     directionRef.current = 'RIGHT';
     pendingDirectionRef.current = 'RIGHT';
+    if (!snakeAudio.isMuted) {
+      snakeAudio.startMusic();
+    }
   }, []);
 
   useEffect(() => {
     if (!isRunning || isPaused || gameOver) return;
 
-    // Acelera progresivamente desde 145ms hasta 70ms según el puntaje
     const tickSpeed = Math.max(70, 145 - Math.floor(score / 30) * 8);
 
     const timer = setInterval(() => {
@@ -63,6 +97,7 @@ export function useSnakeGame() {
         const bodyToCheck = willEat ? prevSnake : prevSnake.slice(0, -1);
 
         if (hasCollision(nextHead, bodyToCheck)) {
+          snakeAudio.playCrash();
           setGameOver(true);
           setIsRunning(false);
           return prevSnake;
@@ -72,6 +107,7 @@ export function useSnakeGame() {
         if (!willEat) {
           nextSnake.pop();
         } else {
+          snakeAudio.playEat();
           setScore((prevScore) => {
             const updated = prevScore + 10;
             if (updated > highScore) {
@@ -119,6 +155,8 @@ export function useSnakeGame() {
     highScore,
     isPaused,
     gameOver,
+    muted,
+    toggleMute,
     setIsPaused,
     changeDirection,
     resetGame,

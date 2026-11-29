@@ -12,6 +12,8 @@ export default function SnakeGame() {
     highScore,
     isPaused,
     gameOver,
+    muted,
+    toggleMute,
     setIsPaused,
     changeDirection,
     resetGame,
@@ -24,7 +26,22 @@ export default function SnakeGame() {
           ← Canales
         </Link>
         <h1 style={{ fontSize: '1.35rem', letterSpacing: '0.04em' }}>NEON SNAKE</h1>
-        <span style={{ fontSize: '0.85rem', color: '#67e8f9' }}>Arcade</span>
+        <button
+          type="button"
+          onClick={toggleMute}
+          title={muted ? 'Activar música' : 'Silenciar música'}
+          style={{
+            background: 'rgba(15, 23, 42, 0.7)',
+            border: '1px solid rgba(34, 211, 238, 0.4)',
+            color: '#67e8f9',
+            borderRadius: '999px',
+            padding: '0.38rem 0.75rem',
+            fontSize: '0.9rem',
+            cursor: 'pointer',
+          }}
+        >
+          {muted ? '🔇' : '🔊'}
+        </button>
       </header>
 
       <div className="snake-scoreboard">
