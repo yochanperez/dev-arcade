@@ -51,7 +51,7 @@ export const GAMES_LIST: GameMeta[] = [
     category: 'Puzzle',
     description: 'Intercambia gemas para formar líneas de 3, 4 o 5 piezas y desatar combos en cascada.',
     route: '/match3',
-    ready: false,
+    ready: true,
     accentColor: '#ec4899',
     bgGradient: 'linear-gradient(135deg, #831843 0%, #0f172a 100%)',
   },
