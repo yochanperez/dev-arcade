@@ -136,7 +136,7 @@ export default function DashGame() {
     let animId: number;
     const speedPxPerFrame = 6.2;
     const gravity = 0.88;
-    const jumpForce = -13.6;
+    const jumpForce = -14.3;
 
     const loop = () => {
       const ctx = canvasRef.current?.getContext('2d');
@@ -201,7 +201,7 @@ export default function DashGame() {
               continue;
             }
 
-            if (obs.kind === 'block' && prevBottom <= oy + 10 && g.vy >= 0) {
+            if (obs.kind === 'block' && prevBottom <= oy + 18 && g.vy >= 0) {
               g.playerY = oy - PLAYER_SIZE;
               g.vy = 0;
               g.grounded = true;
