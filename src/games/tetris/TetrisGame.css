@@ -1,0 +1,184 @@
+.tetris-page {
+  min-height: 100dvh;
+  background: radial-gradient(circle at top, #311042 0%, #0f172a 48%, #090d16 100%);
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 0.75rem 1.1rem;
+  user-select: none;
+  overflow-x: hidden;
+}
+
+.tetris-topbar {
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid rgba(168, 85, 247, 0.3);
+}
+
+.tetris-back-btn {
+  color: #38bdf8;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.86rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.tetris-icon-btn {
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid rgba(168, 85, 247, 0.45);
+  color: #e9d5ff;
+  border-radius: 999px;
+  padding: 0.36rem 0.72rem;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.tetris-stage {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.85rem;
+  margin: 0.65rem 0;
+}
+
+.tetris-board-wrap {
+  position: relative;
+  padding: 6px;
+  background: rgba(15, 23, 42, 0.95);
+  border: 2.5px solid #a855f7;
+  border-radius: 14px;
+  box-shadow: 0 0 28px rgba(168, 85, 247, 0.32);
+  touch-action: none;
+}
+
+.tetris-grid {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 1.5px;
+  background: rgba(30, 41, 59, 0.65);
+}
+
+.tetris-cell {
+  width: min(6.1vw, 24px);
+  height: min(6.1vw, 24px);
+  background: #0b1120;
+  border-radius: 3px;
+}
+
+.tetris-cell.is-filled {
+  box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.45), inset 0 -2px 4px rgba(0, 0, 0, 0.45);
+}
+
+.tetris-cell.is-ghost {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px dashed rgba(255, 255, 255, 0.35);
+}
+
+.tetris-side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 96px;
+}
+
+.tetris-card {
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(168, 85, 247, 0.35);
+  border-radius: 12px;
+  padding: 0.5rem 0.65rem;
+  text-align: center;
+}
+
+.tetris-card-label {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+  margin-bottom: 0.2rem;
+}
+
+.tetris-card-value {
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: #facc15;
+}
+
+.tetris-next-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 14px);
+  gap: 1.5px;
+  justify-content: center;
+  margin-top: 0.3rem;
+}
+
+.tetris-next-cell {
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+  background: transparent;
+}
+
+.tetris-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(9, 13, 22, 0.82);
+  backdrop-filter: blur(4px);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  padding: 1rem;
+  text-align: center;
+}
+
+.tetris-restart-btn {
+  padding: 0.65rem 1.5rem;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(90deg, #a855f7, #ec4899);
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.tetris-controls {
+  width: 100%;
+  max-width: 420px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.45rem;
+}
+
+.tetris-pad-btn {
+  height: 52px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(168, 85, 247, 0.45);
+  background: rgba(30, 27, 75, 0.8);
+  color: #f8fafc;
+  font-size: 1.15rem;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.tetris-pad-btn:active {
+  background: rgba(168, 85, 247, 0.38);
+  transform: scale(0.96);
+}
+
+.tetris-pad-btn.accent {
+  border-color: #22d3ee;
+  color: #22d3ee;
+}

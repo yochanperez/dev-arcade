@@ -92,6 +92,19 @@ function GameArtwork({ id }: { id: string }) {
           <polygon points="106,36 122,63 90,63" fill="#f43f5e" stroke="#fecdd3" strokeWidth="1.5" />
         </svg>
       );
+    case 'tetris':
+      return (
+        <svg className="wii-art-float" width="160" height="80" viewBox="0 0 160 80">
+          <rect x="44" y="18" width="18" height="18" rx="3" fill="#a855f7" />
+          <rect x="64" y="18" width="18" height="18" rx="3" fill="#a855f7" />
+          <rect x="84" y="18" width="18" height="18" rx="3" fill="#a855f7" />
+          <rect x="64" y="38" width="18" height="18" rx="3" fill="#a855f7" />
+          <rect x="108" y="38" width="18" height="18" rx="3" fill="#22d3ee" />
+          <rect x="108" y="58" width="18" height="18" rx="3" fill="#22d3ee" />
+          <rect x="24" y="58" width="18" height="18" rx="3" fill="#facc15" />
+          <rect x="44" y="58" width="18" height="18" rx="3" fill="#facc15" />
+        </svg>
+      );
     default:
       return <img src="/dragon-logo.svg" alt="EYPI" className="wii-empty-watermark" />;
   }
