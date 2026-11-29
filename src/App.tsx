@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import HomeHub from './pages/HomeHub';
+import PrivacyPolicy from './pages/PrivacyPolicy';
 import WordleGame from './games/wordle/WordleGame';
 import MinesweeperGame from './games/minesweeper/MinesweeperGame';
 import SnakeGame from './games/snake/SnakeGame';
@@ -14,6 +15,7 @@ export default function App() {
         <Route path="/buscaminas" element={<MinesweeperGame />} />
         <Route path="/snake" element={<SnakeGame />} />
         <Route path="/match3" element={<Match3Game />} />
+        <Route path="/privacidad" element={<PrivacyPolicy />} />
       </Routes>
     </BrowserRouter>
   );
