@@ -8,11 +8,15 @@ export default function Match3Game() {
     board,
     selected,
     matchedCells,
+    floatingScores,
     score,
     highScore,
     movesLeft,
     combo,
     gameOver,
+    shakeBoard,
+    muted,
+    toggleMute,
     handleCellSelect,
     trySwap,
     resetGame,
@@ -25,7 +29,9 @@ export default function Match3Game() {
           ← Canales
         </Link>
         <h1 style={{ fontSize: '1.35rem', letterSpacing: '0.04em' }}>GEM CRUSH</h1>
-        <span style={{ fontSize: '0.85rem', color: '#f472b6' }}>Puzzle</span>
+        <button type="button" className="m3-sound-btn" onClick={toggleMute} title="Sonido">
+          {muted ? '🔇' : '🔊'}
+        </button>
       </header>
 
       <div className="m3-hud">
@@ -34,7 +40,9 @@ export default function Match3Game() {
           <div className="m3-stat-label">Puntos</div>
         </div>
         <div className="m3-stat">
-          <div className="m3-stat-value">{movesLeft}</div>
+          <div className={`m3-stat-value ${movesLeft <= 5 ? 'low-moves' : ''}`}>
+            {movesLeft}
+          </div>
           <div className="m3-stat-label">Turnos</div>
         </div>
         <div className="m3-stat">
@@ -51,26 +59,27 @@ export default function Match3Game() {
         board={board}
         selected={selected}
         matchedCells={matchedCells}
+        floatingScores={floatingScores}
+        shakeBoard={shakeBoard}
         onSelectCell={handleCellSelect}
         onSwipeSwap={trySwap}
       />
 
-      <div className="m3-footer">
-        {gameOver ? (
-          <div>
-            <p style={{ marginBottom: '0.65rem', fontWeight: 700 }}>
-              ¡Se acabaron los turnos! Puntaje final: {score} pts
-            </p>
-            <button type="button" className="m3-restart-btn" onClick={resetGame}>
-              Jugar otra vez
-            </button>
-          </div>
-        ) : (
-          <p style={{ fontSize: '0.82rem', color: '#cbd5e1' }}>
-            Toca o desliza dos gemas vecinas para alinear 3 o más
+      {gameOver ? (
+        <div className="m3-footer">
+          <p style={{ marginBottom: '0.65rem', fontWeight: 800, fontSize: '1.05rem' }}>
+            ¡Partida terminada! Puntaje final: {score} pts
           </p>
-        )}
-      </div>
+          <button type="button" className="m3-restart-btn" onClick={resetGame}>
+            Jugar otra vez
+          </button>
+        </div>
+      ) : (
+        <div className="m3-legend">
+          <span>4 en línea = <strong>Gema Rayo</strong></span>
+          <span>5 en línea = <strong>Esfera Arcoíris</strong></span>
+        </div>
+      )}
     </div>
   );
 }
