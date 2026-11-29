@@ -1,23 +1,9 @@
+import { bgm } from '../../../utils/bgmPlayer';
+
 class CyberDashAudio {
   private ctx: AudioContext | null = null;
-  private loopId: number | null = null;
-  private step = 0;
   public isPlaying = false;
   public isMuted = false;
-
-  private readonly bassNotes = [
-    82.41, 82.41, 164.81, 82.41,
-    65.41, 65.41, 130.81, 65.41,
-    98.0, 98.0, 196.0, 98.0,
-    73.42, 73.42, 146.83, 73.42,
-  ];
-
-  private readonly leadNotes = [
-    329.63, 392.0, 493.88, 659.25,
-    261.63, 329.63, 392.0, 523.25,
-    392.0, 493.88, 587.33, 783.99,
-    293.66, 369.99, 440.0, 587.33,
-  ];
 
   private getContext(): AudioContext | null {
     if (this.isMuted || typeof window === 'undefined') return null;
@@ -50,28 +36,16 @@ class CyberDashAudio {
   }
 
   startBeat() {
-    if (this.isPlaying || this.isMuted) return;
-    const ctx = this.getContext();
-    if (!ctx) return;
+    if (this.isMuted) return;
     this.isPlaying = true;
-    this.step = 0;
-    const tick = () => {
-      if (!this.isPlaying || this.isMuted) return;
-      const idx = this.step % this.bassNotes.length;
-      this.playTone(this.bassNotes[idx], 'sawtooth', 0.14, 0.055);
-      this.playTone(this.leadNotes[idx], 'square', 0.13, 0.032);
-      this.step++;
-    };
-    tick();
-    this.loopId = window.setInterval(tick, 155);
+    bgm.isMuted = false;
+    bgm.stop();
+    bgm.play('/audio/dash.mp3', 0.38);
   }
 
   stopBeat() {
     this.isPlaying = false;
-    if (this.loopId !== null) {
-      clearInterval(this.loopId);
-      this.loopId = null;
-    }
+    bgm.stop();
   }
 
   toggleMute(): boolean {

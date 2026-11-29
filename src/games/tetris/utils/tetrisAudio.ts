@@ -1,17 +1,9 @@
+import { bgm } from '../../../utils/bgmPlayer';
+
 class NeonTetrisAudio {
   private ctx: AudioContext | null = null;
-  private loopId: number | null = null;
-  private step = 0;
   public isPlaying = false;
   public isMuted = false;
-
-  // Melodía inspirada en Korobeiniki (frecuencias en Hz y duración en pasos)
-  private readonly melody: [number, number][] = [
-    [659.25, 2], [493.88, 1], [523.25, 1], [587.33, 2], [523.25, 1], [493.88, 1],
-    [440.00, 2], [440.00, 1], [523.25, 1], [659.25, 2], [587.33, 1], [523.25, 1],
-    [493.88, 3], [523.25, 1], [587.33, 2], [659.25, 2],
-    [523.25, 2], [440.00, 2], [440.00, 4],
-  ];
 
   private getContext(): AudioContext | null {
     if (this.isMuted || typeof window === 'undefined') return null;
@@ -44,36 +36,15 @@ class NeonTetrisAudio {
   }
 
   startMusic() {
-    if (this.isPlaying || this.isMuted) return;
-    const ctx = this.getContext();
-    if (!ctx) return;
+    if (this.isMuted) return;
     this.isPlaying = true;
-    let noteIndex = 0;
-    let holdTicks = 0;
-
-    const tick = () => {
-      if (!this.isPlaying || this.isMuted) return;
-      if (holdTicks <= 0) {
-        const [freq, dur] = this.melody[noteIndex % this.melody.length];
-        this.playTone(freq, 'square', dur * 0.16, 0.028);
-        this.playTone(freq / 2, 'triangle', dur * 0.16, 0.035);
-        holdTicks = dur;
-        noteIndex++;
-      }
-      holdTicks--;
-      this.step++;
-    };
-
-    tick();
-    this.loopId = window.setInterval(tick, 175);
+    bgm.isMuted = false;
+    bgm.play('/audio/tetris.mp3', 0.35);
   }
 
   stopMusic() {
     this.isPlaying = false;
-    if (this.loopId !== null) {
-      clearInterval(this.loopId);
-      this.loopId = null;
-    }
+    bgm.pause();
   }
 
   toggleMute(): boolean {
