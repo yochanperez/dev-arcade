@@ -1,0 +1,220 @@
+.wordle-page {
+  min-height: 100vh;
+  background: radial-gradient(circle at top, #1e293b 0%, #090d16 100%);
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1.25rem 1rem 2rem;
+  user-select: none;
+}
+
+.wordle-header {
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #334155;
+}
+
+.wordle-back-btn {
+  color: #38bdf8;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  transition: all 0.2s ease;
+}
+
+.wordle-back-btn:hover {
+  background: rgba(56, 189, 248, 0.2);
+}
+
+.wordle-stats-bar {
+  display: flex;
+  gap: 1.25rem;
+  background: #1e293b;
+  border: 1px solid #334155;
+  padding: 0.5rem 1.25rem;
+  border-radius: 12px;
+  margin-bottom: 1rem;
+}
+
+.wordle-stat {
+  text-align: center;
+}
+
+.wordle-stat-value {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.wordle-stat-label {
+  font-size: 0.7rem;
+  color: #94a3b8;
+  text-transform: uppercase;
+}
+
+.wordle-toast {
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.75rem;
+}
+
+.wordle-toast-badge {
+  background: #f8fafc;
+  color: #0f172a;
+  font-weight: 700;
+  font-size: 0.88rem;
+  padding: 0.4rem 1rem;
+  border-radius: 999px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.wordle-board {
+  display: grid;
+  grid-template-rows: repeat(6, 1fr);
+  gap: 7px;
+  margin-bottom: 1.5rem;
+}
+
+.wordle-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 7px;
+}
+
+.wordle-row.shake {
+  animation: rowShake 0.35s ease;
+}
+
+@keyframes rowShake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+.wordle-tile {
+  width: 54px;
+  height: 54px;
+  border: 2px solid #334155;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.55rem;
+  font-weight: 800;
+  background: #0f172a;
+  color: #f8fafc;
+  transition: transform 0.15s ease, background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.wordle-tile.filled {
+  border-color: #64748b;
+  animation: tilePop 0.12s ease;
+}
+
+@keyframes tilePop {
+  0% { transform: scale(0.9); }
+  50% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+.wordle-tile.correct {
+  background: #22c55e;
+  border-color: #22c55e;
+  color: #052e16;
+}
+
+.wordle-tile.present {
+  background: #eab308;
+  border-color: #eab308;
+  color: #422006;
+}
+
+.wordle-tile.absent {
+  background: #334155;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+.wordle-keyboard {
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.wordle-key-row {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+}
+
+.wordle-key {
+  flex: 1;
+  max-width: 44px;
+  height: 50px;
+  border-radius: 8px;
+  border: none;
+  background: #475569;
+  color: #f8fafc;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.1s ease, background-color 0.2s ease;
+}
+
+.wordle-key:active {
+  transform: scale(0.93);
+}
+
+.wordle-key.wide {
+  max-width: 72px;
+  font-size: 0.78rem;
+}
+
+.wordle-key.correct {
+  background: #22c55e;
+  color: #052e16;
+}
+
+.wordle-key.present {
+  background: #eab308;
+  color: #422006;
+}
+
+.wordle-key.absent {
+  background: #1e293b;
+  color: #64748b;
+}
+
+.wordle-restart-btn {
+  margin-top: 0.5rem;
+  padding: 0.75rem 1.75rem;
+  border-radius: 999px;
+  border: none;
+  background: #38bdf8;
+  color: #082f49;
+  font-weight: 800;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.wordle-restart-btn:hover {
+  transform: scale(1.05);
+}
